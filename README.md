@@ -44,7 +44,7 @@ A tiny Android app for capturing ideas and tasks into your [Obsidian](https://ob
 
 ## Install
 
-1. Build `QuickAdd.apk` (below) or take one from the releases if there are any, and open it on your phone. Allow installs from your browser or file manager if Android asks.
+1. Download `QuickAdd.apk` from the [latest release](https://github.com/tecix/quickadd-obsidian-android/releases/latest) (or build it, below) and open it on your phone. Allow installs from your browser or file manager if Android asks.
 2. Open **QuickAdd**, tap the gear, then **Pick vault folder** and choose the vault's root folder (the one that holds `.obsidian`).
 3. Check the vault name matches the name Obsidian shows, so links open the right vault.
 4. Your choices load automatically. Tap one to make it the default.
