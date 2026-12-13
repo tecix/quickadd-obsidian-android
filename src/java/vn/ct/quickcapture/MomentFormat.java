@@ -55,6 +55,7 @@ public final class MomentFormat {
 
     private static final String[] TOKENS = {
             "YYYYYY", "YYYY", "YY", "Y",
+            "yyyy", "yyy", "yy", "yo", "y",
             "Qo", "Q",
             "MMMM", "MMM", "Mo", "MM", "M",
             "DDDD", "DDDo", "DDD", "Do", "DD", "D",
@@ -71,6 +72,10 @@ public final class MomentFormat {
             if (fmt.startsWith(t, i)) return t;
         }
         return null;
+    }
+
+    private static int eraYear(ZonedDateTime t) {
+        return t.getYear() > 0 ? t.getYear() : 1 - t.getYear();
     }
 
     private static String pad(long v, int width) {
@@ -130,6 +135,12 @@ public final class MomentFormat {
             case "YYYY": return pad(t.getYear(), 4);
             case "YY": return pad(t.getYear() % 100, 2);
             case "Y": return Integer.toString(t.getYear());
+            // era year (moment 2.25+): QuickAdd users often write {{date:yyyy}}
+            case "yyyy": return pad(eraYear(t), 4);
+            case "yyy": return pad(eraYear(t), 3);
+            case "yy": return pad(eraYear(t), 2);
+            case "yo": return ordinal(eraYear(t), vi);
+            case "y": return Integer.toString(eraYear(t));
             case "Q": return Integer.toString((t.getMonthValue() - 1) / 3 + 1);
             case "Qo": return ordinal((t.getMonthValue() - 1) / 3 + 1, vi);
             case "MMMM": return (vi ? VI_MONTHS : EN_MONTHS)[t.getMonthValue() - 1];

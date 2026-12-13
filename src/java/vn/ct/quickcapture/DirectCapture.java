@@ -66,7 +66,8 @@ public final class DirectCapture {
         if (to.isEmpty()) return L.s("no target file set", "chưa đặt file đích");
         if (to.endsWith("/")) return L.s("target is a folder (asks for a file)", "file đích là thư mục (phải chọn file)");
         if (to.startsWith("#")) return L.s("target picked by tag", "file đích theo tag");
-        if (to.toLowerCase(Locale.ROOT).endsWith(".canvas") || j.has("captureToCanvasNodeId")) return L.s("writes to a canvas", "ghi vào canvas");
+        // QuickAdd saves captureToCanvasNodeId as "" on ordinary note captures: only a real node id means a canvas.
+        if (to.toLowerCase(Locale.ROOT).endsWith(".canvas") || !j.optString("captureToCanvasNodeId", "").trim().isEmpty()) return L.s("writes to a canvas", "ghi vào canvas");
         JSONObject templater = j.optJSONObject("templater");
         if (templater != null && "wholeFile".equals(templater.optString("afterCapture"))) return L.s("runs Templater after capture", "chạy Templater sau khi ghi");
 

@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +17,8 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -81,11 +84,29 @@ public class CaptureActivity extends Activity {
         edit.requestFocus();
         edit.postDelayed(new Runnable() {
             @Override
-            public void run() {
-                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) imm.showSoftInput(edit, InputMethodManager.SHOW_IMPLICIT);
-            }
+            public void run() { showKeyboard(); }
         }, 60);
+    }
+
+    /**
+     * Some launchers (Niagara, for one) keep window focus until their launch animation ends,
+     * so a keyboard asked for in onResume is refused. Ask again once the sheet has focus.
+     */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && !sent) showKeyboard();
+    }
+
+    private void showKeyboard() {
+        if (!hasWindowFocus()) return;
+        edit.requestFocus();
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = edit.getWindowInsetsController();
+            if (c != null) c.show(WindowInsets.Type.ime());
+        }
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(edit, 0);
     }
 
     @Override
@@ -366,12 +387,12 @@ public class CaptureActivity extends Activity {
         send.setText(L.s("Send", "Gửi"));
         updateSendState();
         if (r.written) {
-            Toast.makeText(this, "✓ " + r.message, Toast.LENGTH_SHORT).show();
+            toast(r.message, Toast.LENGTH_SHORT);
             afterSent(keepOpen);
         } else if (r.needObsidian && quiet()) {
             notAdded(r.message);
         } else if (r.needObsidian) {
-            Toast.makeText(this, L.s("Opening Obsidian: ", "Mở Obsidian: ") + r.message, Toast.LENGTH_SHORT).show();
+            toast(L.s("Opening Obsidian: ", "Mở Obsidian: ") + r.message, Toast.LENGTH_SHORT);
             sendToObsidian(c, value);
         } else {
             status.setTextColor(ui.danger);
@@ -382,7 +403,7 @@ public class CaptureActivity extends Activity {
     /** Quiet mode: nothing was written and Obsidian stays closed; the text stays in the box. */
     private void notAdded(String why) {
         String msg = L.s("Not added: ", "Chưa ghi: ") + why;
-        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+        toast(msg, Toast.LENGTH_LONG);
         status.setTextColor(ui.danger);
         status.setText(msg);
     }
@@ -402,6 +423,11 @@ public class CaptureActivity extends Activity {
             status.setTextColor(ui.danger);
             status.setText(L.s("Couldn't open Obsidian. Is it installed?", "Không mở được Obsidian. Máy đã cài Obsidian chưa?"));
         }
+    }
+
+    /** A plain Android toast, from the app context so it stays up after the sheet closes. */
+    private void toast(String msg, int length) {
+        Toast.makeText(getApplicationContext(), msg, length).show();
     }
 
     private void afterSent(boolean keepOpen) {
