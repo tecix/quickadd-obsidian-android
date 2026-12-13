@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QuickAdd</string>
+    <string name="share_label">Add to Obsidian</string>
+    <string name="settings_label">QuickAdd settings</string>
+</resources>
